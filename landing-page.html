@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sundial — The light your body is missing</title>
+<meta name="description" content="Sundial tracks the daylight you're actually getting and gently nudges you back into rhythm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ivory: #FAF7F0;
+    --ink: #1C1915;
+    --muted: #6E675C;
+    --gold: #C8871E;
+    --gold-soft: #E8B96A;
+    --line: #E6E0D4;
+    --card: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .serif {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250,247,240,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .wordmark {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 22px; font-weight: 600;
+  }
+  .wordmark span { color: var(--gold); }
+  .nav-links { display: flex; gap: 32px; font-size: 15px; color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); }
+  .btn {
+    display: inline-block;
+    background: var(--ink); color: var(--ivory);
+    padding: 10px 22px; border-radius: 6px;
+    font-size: 15px; font-weight: 500;
+    transition: background 0.15s ease;
+  }
+  .btn:hover { background: #3A352C; }
+  .btn-lg { padding: 14px 30px; font-size: 16px; }
+
+  /* Hero */
+  .hero { padding: 96px 0 64px; }
+  .hero h1 {
+    font-size: clamp(42px, 6vw, 68px);
+    max-width: 13ch;
+  }
+  .hero p.sub {
+    margin: 24px 0 32px;
+    font-size: 20px; color: var(--muted);
+    max-width: 46ch;
+  }
+  .micro { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* App mock */
+  .mock-row { display: flex; gap: 48px; align-items: flex-end; margin-top: 72px; flex-wrap: wrap; }
+  .phone {
+    width: 300px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 28px;
+    padding: 28px 24px; box-shadow: 0 24px 60px rgba(28,25,21,0.10);
+  }
+  .phone .time { font-size: 13px; color: var(--muted); }
+  .phone .greeting { font-family: "Fraunces", Georgia, serif; font-size: 22px; margin: 6px 0 22px; }
+  .arc {
+    position: relative; height: 130px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .arc .path {
+    position: absolute; left: 0; right: 0; bottom: -95px; height: 220px;
+    border-radius: 50%;
+    border: 2px dashed var(--line);
+  }
+  .arc .sun {
+    position: absolute; left: 58%; top: 26px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 8px rgba(200,135,30,0.15), 0 0 0 16px rgba(200,135,30,0.06);
+  }
+  .lux-now { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .lux-now .num { font-family: "Fraunces", Georgia, serif; font-size: 34px; }
+  .lux-now .unit { font-size: 13px; color: var(--muted); }
+  .nudge {
+    background: #FDF6E9; border: 1px solid #F0DDB8;
+    border-radius: 12px; padding: 12px 14px;
+    font-size: 14px; line-height: 1.45;
+  }
+  .hero-copy { flex: 1; min-width: 280px; padding-bottom: 24px; }
+  .hero-copy h3 { font-size: 24px; margin-bottom: 12px; }
+  .hero-copy p { color: var(--muted); max-width: 40ch; }
+
+  /* Lux band */
+  .band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); padding: 72px 0; }
+  .band h2 { font-size: 34px; max-width: 24ch; margin-bottom: 8px; }
+  .band p.lede { color: var(--muted); margin-bottom: 44px; max-width: 52ch; }
+  .lux-bars { display: grid; gap: 18px; }
+  .lux-bar { display: grid; grid-template-columns: 190px 1fr 90px; gap: 16px; align-items: center; font-size: 15px; }
+  .lux-bar .track { background: var(--ivory); border-radius: 4px; height: 22px; overflow: hidden; }
+  .lux-bar .fill { height: 100%; background: var(--gold-soft); border-radius: 4px; }
+  .lux-bar .val { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .lux-bar:last-child .fill { background: var(--gold); }
+
+  /* Features */
+  .features { padding: 96px 0; }
+  .feature {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    align-items: center; padding: 56px 0;
+  }
+  .feature + .feature { border-top: 1px solid var(--line); }
+  .feature:nth-child(even) .feature-visual { order: -1; }
+  .feature h3 { font-size: 30px; margin-bottom: 14px; }
+  .feature p { color: var(--muted); max-width: 42ch; }
+  .feature-visual {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    min-height: 240px; display: flex; align-items: center; justify-content: center;
+    padding: 32px;
+  }
+  .sensor {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFFDF8, #EFE7D6);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 28px rgba(28,25,21,0.10);
+    position: relative;
+  }
+  .sensor::after {
+    content: ""; position: absolute; inset: 30px;
+    border-radius: 50%; background: var(--gold);
+    opacity: 0.85;
+  }
+  .weekline { width: 100%; }
+  .weekline .row { display: flex; justify-content: space-between; align-items: flex-end; height: 120px; margin-bottom: 10px; }
+  .weekline .bar { width: 9%; background: var(--gold-soft); border-radius: 3px 3px 0 0; }
+  .weekline .labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .weekline .labels span { width: 9%; text-align: center; }
+  .notif {
+    width: 100%; max-width: 330px;
+    background: var(--ivory); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; font-size: 14px; line-height: 1.5;
+  }
+  .notif .app { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .notif .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); }
+
+  /* Quote */
+  .quote { padding: 96px 0; text-align: center; }
+  .quote blockquote {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: clamp(26px, 4vw, 38px);
+    max-width: 22ch; margin: 0 auto 20px;
+    line-height: 1.25;
+  }
+  .quote cite { font-style: normal; color: var(--muted); font-size: 15px; }
+
+  /* CTA band */
+  .cta-band { background: var(--ink); color: var(--ivory); padding: 88px 0; text-align: center; }
+  .cta-band h2 { font-size: clamp(30px, 4.5vw, 44px); margin-bottom: 14px; }
+  .cta-band p { color: #B9B2A5; margin-bottom: 32px; }
+  .cta-band .btn { background: var(--gold); color: var(--ink); font-weight: 600; }
+  .cta-band .btn:hover { background: var(--gold-soft); }
+
+  /* Footer */
+  footer { padding: 56px 0 40px; font-size: 14px; color: var(--muted); }
+  .foot-grid { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; margin-bottom: 40px; }
+  .foot-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); margin-bottom: 12px; font-weight: 600; }
+  .foot-col a { display: block; margin-bottom: 8px; }
+  .foot-col a:hover { color: var(--ink); }
+  .legal { border-top: 1px solid var(--line); padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 760px) {
+    .feature { grid-template-columns: 1fr; gap: 28px; }
+    .feature:nth-child(even) .feature-visual { order: 0; }
+    .lux-bar { grid-template-columns: 110px 1fr 70px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="#">sun<span>dial</span></a>
+    <div class="nav-links">
+      <a href="#why">Why light</a>
+      <a href="#product">Product</a>
+      <a href="#journal">Journal</a>
+    </div>
+    <a class="btn" href="#waitlist">Join the waitlist</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>The light your body is missing.</h1>
+    <p class="sub">Sundial tracks the daylight you're actually getting, and gently nudges you back into rhythm.</p>
+    <a class="btn btn-lg" href="#waitlist">Join the waitlist</a>
+    <p class="micro">Shipping fall 2026 · Priority for early signups</p>
+
+    <div class="mock-row">
+      <div class="phone" aria-label="App preview">
+        <div class="time">Tuesday, 2:47 PM</div>
+        <div class="greeting">Your light today</div>
+        <div class="arc">
+          <div class="path"></div>
+          <div class="sun"></div>
+        </div>
+        <div class="lux-now">
+          <span class="num">312</span>
+          <span class="unit">lux right now</span>
+        </div>
+        <div class="nudge">You haven't seen daylight since 9 AM. Ten minutes outside would carry you through the afternoon.</div>
+      </div>
+      <div class="hero-copy">
+        <h3>One number. One nudge. That's the app.</h3>
+        <p>No streaks, no scores, no leaderboard. Sundial tells you how much daylight you've had and when to get more. Then it leaves you alone.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>Indoor light is dimmer than you think.</h2>
+    <p class="lede">Your body clock needs bright, natural light to hold its rhythm. Most of us spend the day at a hundredth of what it expects.</p>
+    <div class="lux-bars">
+      <div class="lux-bar">
+        <span>Typical office</span>
+        <div class="track"><div class="fill" style="width:2%"></div></div>
+        <span class="val">500 lux</span>
+      </div>
+      <div class="lux-bar">
+        <span>Bright kitchen</span>
+        <div class="track"><div class="fill" style="width:4%"></div></div>
+        <span class="val">1,000 lux</span>
+      </div>
+      <div class="lux-bar">
+        <span>Cloudy day outside</span>
+        <div class="track"><div class="fill" style="width:20%"></div></div>
+        <span class="val">5,000 lux</span>
+      </div>
+      <div class="lux-bar">
+        <span>Clear morning outside</span>
+        <div class="track"><div class="fill" style="width:100%"></div></div>
+        <span class="val">50,000 lux</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features wrap" id="product">
+  <div class="feature">
+    <div>
+      <h3>Measure what matters.</h3>
+      <p>A quiet sensor, smaller than an AirPod. It clips to a bag strap or wristband and reads real lux — actual brightness, not a phone's guess from inside your pocket.</p>
+    </div>
+    <div class="feature-visual"><div class="sensor" role="img" aria-label="Sundial sensor"></div></div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3>See your week of light.</h3>
+      <p>Every Sunday morning: your light week in three sentences and one suggestion. No graphs to decode. No score to protect.</p>
+    </div>
+    <div class="feature-visual">
+      <div class="weekline" role="img" aria-label="Weekly light chart">
+        <div class="row">
+          <div class="bar" style="height:35%"></div>
+          <div class="bar" style="height:22%"></div>
+          <div class="bar" style="height:60%"></div>
+          <div class="bar" style="height:18%"></div>
+          <div class="bar" style="height:42%"></div>
+          <div class="bar" style="height:88%"></div>
+          <div class="bar" style="height:70%"></div>
+        </div>
+        <div class="labels"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3>One gentle nudge a day.</h3>
+      <p>Timed to your first circadian dip, not a fixed schedule. One step outside is the entire intervention. It's the most-studied circadian fix there is, and it's free.</p>
+    </div>
+    <div class="feature-visual">
+      <div class="notif">
+        <div class="app"><span class="dot"></span> SUNDIAL · now</div>
+        The afternoon dip is coming. A short walk in the next hour will soften it.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap">
+    <blockquote>"Three weeks in, I stopped needing coffee at 2pm. That's the whole review."</blockquote>
+    <cite>Early user, Denver</cite>
+  </div>
+</section>
+
+<section class="cta-band" id="waitlist">
+  <div class="wrap">
+    <h2>Your rhythm is waiting.</h2>
+    <p>First batch ships fall 2026. Waitlist gets first pick, and our Sunday letter on light.</p>
+    <a class="btn btn-lg" href="#">Join the waitlist</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="wordmark" href="#">sun<span style="color:var(--gold)">dial</span></a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="#product">Sensor</a>
+        <a href="#product">App</a>
+        <a href="#waitlist">Waitlist</a>
+      </div>
+      <div class="foot-col">
+        <h4>Learn</h4>
+        <a href="#journal">Journal</a>
+        <a href="#why">The science</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Sundial Health, Inc.</span>
+      <span>Privacy · Terms</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
